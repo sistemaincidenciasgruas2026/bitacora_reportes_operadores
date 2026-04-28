@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <link rel="preload" as="image" href="https://gogalvnmpntvjtiunowz.supabase.co/storage/v1/object/public/fondo/FGRUAS.jpg">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema de Incidencias</title>
+
+<link href="https://urldefense.com/v3/__https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap__;!!AHmmoi6cOKY!6OmO7uLVWSjQwLJJnBkdEAylKrhjVf_S8H8bUpyofklhsVtpuetoA4tTcW-dWpi8QfKhB7Vq-AlM0KVRPkhDQYazFuRhsjh1Gg$ " rel="stylesheet">
+
+<style>
+*{box-sizing:border-box;}
+#loginBox::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:rgba(0,0,0,0.45);
+}
+.login-card{
+  position:relative;
+  z-index:1;
+}
+.login-card{
+  background:rgba(255,255,255,0.95);
+  backdrop-filter:blur(6px);
+}
+body{
+  margin:0;
+  font-family:'Inter',sans-serif;
+  background:#f1f5f9;
+  color:#0f172a;
+  opacity:1; /* 👈 siempre visible */
+}
+html, body{
+  background:#f1f5f9;
+}
+.page{
+  background:#f1f5f9;
+  min-height:100vh;
+}
+
+#loginBox{
+  position:fixed;
+  inset:0;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  z-index:9999;
+  background:#111; 
+  overflow:hidden;
+}
+
+#loginBox::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:url("https://gogalvnmpntvjtiunowz.supabase.co/storage/v1/object/public/fondo/FGRUAS.jpg")
+  center/cover no-repeat;
+  opacity:1;
+  animation:fadeBg 0.5s ease forwards;
+}
+
+@keyframes fadeBg{
+  to{ opacity:1; }
+}
+#loginBox::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:rgba(0,0,0,0.35);
+  z-index:1;
+}
+.login-card{
+  position:relative;
+  z-index:2;
+  background:#fff;
+  padding:40px 30px;
+  border-radius:20px;
+  width:320px;
+  text-align:center;
+  box-shadow:0 15px 50px rgba(0,0,0,0.3);
+  animation:fadeIn .4s ease;
+}
+
+header{
+  background:#0f172a;
+  color:#fff;
+  padding:16px 30px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+
+.nav{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+
+.nav button{
+  background:transparent;
+  color:#94a3b8;
+  border:none;
+  padding:8px 14px;
+  border-radius:10px;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.nav button:hover{
+  background:#1e293b;
+  color:#fff;
+}
+
+.nav .active{
+  background:#2563eb;
+  color:#fff;
+}
+
+
+.logout{
+  background:#ef4444 !important;
+  color:#fff !important;
+}
+
+.logout:hover{
+  background:#dc2626 !important;
+}
+
+
+.page{display:none; padding:25px;}
+.active{display:block;}
+
+
+.card{
+  background:#fff;
+  padding:24px;
+  border-radius:18px;
+  box-shadow:0 4px 20px rgba(0,0,0,0.06);
+  border:1px solid #e2e8f0;
+}
+
+
+.kpis{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:15px;
+  margin-bottom:20px;
+}
+
+.kpi{
+  background:#fff;
+  padding:20px;
+  border-radius:16px;
+  text-align:center;
+  font-weight:600;
+  border:1px solid #e2e8f0;
+}
+
+.kpi span{
+  display:block;
+  font-size:22px;
+  color:#2563eb;
+  margin-top:5px;
+}
+
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:15px;
+}
+
+label{
+  font-size:12px;
+  font-weight:600;
+  color:#64748b;
+  margin-bottom:4px;
+  display:block;
+}
+
+input,select,textarea{
+  width:100%;
+  padding:10px;
+  border-radius:10px;
+  border:1px solid #cbd5e1;
+  background:#f8fafc;
+}
+
+textarea{
+  grid-column:span 2;
+  height:80px;
+}
+
+
+.primary{
+  margin-top:15px;
+  width:100%;
+  padding:14px;
+  background:linear-gradient(135deg,#2563eb,#1d4ed8);
+  color:#fff;
+  border:none;
+  border-radius:12px;
+  font-weight:600;
+  cursor:pointer;
+}
+
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:14px;
+}
+
+th{
+  background:#f1f5f9;
+  color:#475569;
+  text-align:center;
+}
+
+th,td{
+  padding:12px;
+  border-bottom:1px solid #e2e8f0;
+}
+
+
+.badge{
+  padding:6px 12px;
+  border-radius:20px;
+  font-size:12px;
+  font-weight:600;
+  cursor:pointer;
+}
+
+.abierto{background:#fee2e2;color:#b91c1c;}
+.proceso{background:#fef3c7;color:#92400e;}
+.cerrado{background:#dcfce7;color:#166534;}
+
+
+.preview{
+  width:35px;
+  height:35px;
+  border-radius:8px;
+  object-fit:cover;
+  border:1px solid #ddd;
+  cursor:pointer;
+}
+
+
+#visor{
+  display:none;
+  position:fixed;
+  top:0;
+  width:100%;
+  height:100%;
+  background:rgba(0,0,0,0.8);
+  justify-content:center;
+  align-items:center;
+}
+#visor img{max-width:90%;}
+
+.tools{
+  display:flex;
+  gap:10px;
+  margin-bottom:15px;
+}
+
+.tools input{
+  flex:2;
+}
+
+.tools select{
+  flex:1;
+}
+
+.tools button{
+  padding:10px 16px;
+  border-radius:10px;
+  border:none;
+  background:#2563eb;
+  color:#fff;
+  cursor:pointer;
+}
+
+
+.tools input, .tools select{
+  padding:10px;
+  border-radius:10px;
+  border:1px solid #cbd5e1;
+}
+.acciones{
+  text-align:center;
+}
+
+.btn-edit{
+  background:#2563eb;
+  color:#fff;
+  border:none;
+  padding:6px 10px;
+  border-radius:8px;
+  cursor:pointer;
+  font-size:14px;
+  transition:0.2s;
+}
+
+.btn-edit:hover{
+  background:#1d4ed8;
+  transform:scale(1.05);
+}
+
+th:last-child,
+td:last-child{
+  text-align:center;
+  width:120px;
+}
+.acciones{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+td{
+  text-align:center;
+}
+
+
+.login-card{
+  background:#fff;
+  padding:40px 30px;
+  border-radius:20px;
+  width:320px;
+  text-align:center;
+  box-shadow:0 15px 50px rgba(0,0,0,0.3);
+  animation:fadeIn .4s ease;
+}
+
+.login-card h2{
+  margin:0;
+}
+
+.sub{
+  font-size:13px;
+  color:#64748b;
+  margin-bottom:20px;
+}
+
+.login-card select,
+.login-card input{
+  width:100%;
+  margin-top:12px;
+  padding:12px;
+  border-radius:12px;
+  border:1px solid #cbd5e1;
+  background:#f8fafc;
+  transition:.2s;
+}
+
+.login-card input:focus,
+.login-card select:focus{
+  outline:none;
+  border-color:#2563eb;
+  background:#fff;
+  transform:scale(1.02);
+}
+
+.error{
+  color:#ef4444;
+  font-size:13px;
+  margin-top:10px;
+}
+
+@keyframes fadeIn{
+  from{opacity:0; transform:translateY(15px);}
+  to{opacity:1; transform:translateY(0);}
+}
+</style>
+</head>
+
+<body>
+
+<div id="loginBox">
+  <div class="login-card">
+
+    <h2>🔐 Acceso</h2>
+    <p class="sub">Sistema de incidencias Gruas</p>
+
+<select id="user">
+  <option value="">Seleccionar usuario</option>
+  <option value="GRUAS">GRUAS</option>
+  <option value="RL">RL</option>
+  <option value="OPERACIONES">OPERACIONES</option>
+</select>
+
+    <input id="pass" type="password" placeholder="Contraseña">
+
+    <button class="primary" onclick="login()">Entrar</button>
+
+    <p id="error" class="error"></p>
+
+  </div>
+</div>
+
+<header>
+  <h2>Reporte de incidencias de gruas</h2>
+
+  <div class="nav">
+    <button id="b1" class="active" onclick="show('form')">Nuevo</button>
+    <button id="b2" onclick="show('list')">Consultas</button>
+    <button class="logout" onclick="logout()">Salir</button>
+  </div>
+</header>
+
+
+
+<div id="form" class="page active">
+<div class="card">
+
+<h3>Registros</h3>
+
+<div class="grid">
+
+<div>
+<label>Tipo de equipo</label>
+<select id="tipo" onchange="load()">
+<option value="">Tipo</option>
+<option>RTG</option>
+<option>STS</option>
+</select>
+</div>
+
+<div>
+<label>Grúa</label>
+<select id="grua"></select>
+</div>
+
+<div>
+  <label>Falla</label>
+  <select id="falla" onchange="checkOtro()">
+    <option>Panel Cabina operador</option>
+    <option>Intercoms/Gaitronics</option>
+    <option>Alumbrado</option>
+    <option>Joystick/Palanca</option>
+    <option>Aire acondicionado</option>
+    <option>Luces/Alarma sirena gantry</option>
+    <option>Otro</option>
+  </select>
+</div>
+
+<div id="otroBox" style="display:none; grid-column: span 2;">
+  <label>Especificar falla</label>
+  <input id="otroTexto" placeholder="Escribe la falla" style="border:2px solid #2563eb;">
+</div>
+
+<div>
+<label>Fecha de Reporte</label>
+<input type="date" id="fecha" readonly>
+</div>
+
+<div>
+<label>Fecha de Atención</label>
+<input type="date" id="fechaAtencion">
+</div>
+
+<div>
+<label>Reporta</label>
+<input id="reporta">
+</div>
+
+<div>
+<label>Imágenes</label>
+<input type="file" id="imgs" multiple>
+</div>
+
+<div style="grid-column:span 2;">
+<label>Descripción</label>
+<textarea id="desc"></textarea>
+</div>
+
+</div>
+
+<button class="primary" id="btnGuardar" onclick="save()">Guardar Reclamo</button>
+
+</div>
+</div>
+
+<div id="list" class="page">
+
+<div class="kpis">
+<div class="kpi">Total <span id="k1">0</span></div>
+<div class="kpi">Abiertos <span id="k2">0</span></div>
+<div class="kpi">Proceso <span id="k3">0</span></div>
+<div class="kpi">Cerrados <span id="k4">0</span></div>
+
+</div>
+
+<div class="card">
+<div class="tools">
+  <input id="search" placeholder="Buscar..." onkeyup="render()">
+
+  <select id="filter" onchange="render()">
+    <option value="">Todos</option>
+    <option value="abierto">Abiertos</option>
+    <option value="proceso">Proceso</option>
+    <option value="cerrado">Cerrados</option>
+  </select>
+
+  <button onclick="exportCSV()">Exportar Excel</button>
+</div>
+
+
+
+<table>
+<thead>
+<tr>
+<th>Grúa</th>
+<th>Falla</th>
+<th>Descripción</th>
+<th>Reporta</th>
+<th>Fecha de reporte</th>
+<th id="colAtencion">Atención</th>
+<th>Estado</th>
+<th>imgs</th>
+<th>Editar reporte</th>
+</tr>
+</thead>
+<tbody id="table"></tbody>
+</table>
+
+</div>
+</div>
+
+<div id="visor" onclick="this.style.display='none'">
+<img id="big">
+</div>
+<script src="https://urldefense.com/v3/__https://unpkg.com/@supabase/supabase-js@2__;!!AHmmoi6cOKY!99g3EYlBbbHPW91ep01ya2sBYIsNOhwjoL-nTT2-K25AyAGl9IdY7NCCSHhMG2eOWM8YkWwwWUavkRuot545H_-G3khQcUCSXA$ "></script>
+<script>
+  const supabaseClient = supabase.createClient(
+  "https://gogalvnmpntvjtiunowz.supabase.co",
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdvZ2Fsdm5tcG50dmp0aXVub3d6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzIyNzM5MzcsImV4cCI6MjA4Nzg0OTkzN30.wOZbM_s2F-FjdrXqUz6lvRnOYAPuTYlGhwcP3hzbYTw"
+);
+function exportCSV(){
+  let csv="Grua,Falla,Desc,FechaReporte,FechaAtencion,Estado\n";
+
+  data.forEach(r=>{
+    csv+=`${r.grua},${r.falla},${r.desc},${r.fechaReporte},${r.fechaAtencion},${r.estado}\n`;
+  });
+
+  let blob=new Blob([csv]);
+  let a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="reclamos.csv";
+  a.click();
+}
+
+
+
+const users = {
+  "GRUAS": {pass:"SSAM1", rol:"jefe"},
+  "RL": {pass:"SSAM2", rol:"operador"},
+  "OPERACIONES": {pass:"SSAM3", rol:"operador"}
+};
+
+function login(){
+  let u = user.value;
+  let p = pass.value.trim();
+
+  if(!u){
+    error.innerText = "Selecciona un usuario";
+    return;
+  }
+
+  if(!p){
+    error.innerText = "Ingresa la contraseña";
+    return;
+  }
+
+  if(users[u] && users[u].pass === p){
+
+    loginBox.style.display = "none";
+
+    sessionStorage.setItem("login","ok");
+    sessionStorage.setItem("rol", users[u].rol);
+
+    aplicarRol();
+
+  }else{
+    error.innerText = "Contraseña incorrecta";
+  }
+}
+user.addEventListener("change", ()=>{
+  pass.focus();
+});
+function aplicarRol(){
+  let rol = sessionStorage.getItem("rol");
+
+  if(rol === "jefe"){
+    b1.style.display = "none";
+    show('list');
+    fechaAtencion.disabled = false; // 👈 JEFE puede editar
+  }else{
+    document.getElementById("fechaAtencion").parentElement.style.display="none";
+  }
+}
+
+function logout(){
+  sessionStorage.clear();
+  location.reload();
+}
+
+if(sessionStorage.getItem("login")==="ok"){
+  loginBox.style.display="none";
+  aplicarRol();
+} else {
+  loginBox.style.display="flex";
+}
+
+
+fecha.value=new Date().toISOString().split('T')[0];
+
+
+function show(p){
+  document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+  document.getElementById(p).classList.add("active");
+  b1.classList.toggle("active",p==="form");
+  b2.classList.toggle("active",p==="list");
+}
+
+
+const gruas={
+  RTG:["K-05","K-06","K-07","K-08","K-09","K-10","K-11","K-12","K-13","K-14","K-15","K-16","K-19","K-20"
+        ,"K-21","K-22","K-23","K-24","Z-25","Z26","Z-27","Z-28","Z-29","Z-30","Z-31","Z-32","K-33","K-34"
+       ,"K-35","K-36","K-37","K-38","Z-39","Z-40","Z-41","Z-42","Z-43","Z-44","Z-45","Z-46","Z-47","Z-48","Z-49","Z-50","Z-51","Z-52","N-53"
+       ,"N-54","N-55","N-56","N-57","N-58","N-59"],
+  STS:["STS-10","STS-11","STS-12","STS-13","STS-14","STS-15","STS-16","STS-17","STS-18","STS-19","STS-20","STS-21","STS-22","STS-23"],
+  
+};
+
+function load(){
+  grua.innerHTML="";
+  gruas[tipo.value]?.forEach(g=>{
+    grua.innerHTML+=`<option>${g}</option>`;
+  });
+}
+
+
+let data = [];
+let editIndex = null;
+// SAVE
+function save(){
+  let files = imgs.files;
+  let arr = [];
+
+  if(files.length){
+    let c = 0;
+    for(let f of files){
+      let r = new FileReader();
+      r.onload = e => {
+        arr.push(e.target.result);
+        c++;
+        if(c === files.length) guardar(arr);
+      };
+      r.readAsDataURL(f);
+    }
+  } else {
+    guardar([]);
+  }
+}
+
+async function add(arr){
+
+  let nuevo = {
+    grua: grua.value || "-",
+    falla: falla.value === "Otro" ? (otroTexto.value || "Otro") : falla.value,
+    desc: desc.value || "-",
+    fechaReporte: fecha.value || null,
+    fechaAtencion: sessionStorage.getItem("rol")==="jefe"
+      ? (fechaAtencion.value || null) 
+      : null,
+    reporta: reporta.value || "-",
+    estado: "abierto",
+    imagenes: arr
+  };
+
+  
+  const { error } = await supabaseClient
+    .from("reclamos")
+    .insert([{
+      grua: nuevo.grua,
+      falla: nuevo.falla,
+      descripcion: nuevo.desc,
+      fecha_reporte: nuevo.fechaReporte,
+      fecha_atencion: nuevo.fechaAtencion,
+      reporta: nuevo.reporta,
+      estado: nuevo.estado,
+      imagenes: nuevo.imagenes
+    }]);
+
+  if(error){
+    console.error(error);
+    alert("❌ Error guardando en base de datos");
+    return;
+  }
+
+if(error){
+  console.error(error);
+  alert("❌ Error guardando en base de datos");
+  return;
+}
+
+alert("✅ Guardado correctamente");
+
+
+await cargarDesdeBD();
+
+limpiarFormulario();
+}
+function render(){
+
+  table.innerHTML="";
+  let searchTxt=search.value.toLowerCase();
+  let filtro=filter.value;
+
+  let a=0,p=0,c=0;
+
+  data.forEach((r,i)=>{
+
+    if(filtro && r.estado!==filtro) return;
+    if(searchTxt && !JSON.stringify(r).toLowerCase().includes(searchTxt)) return;
+
+    if(r.estado==="abierto") a++;
+    if(r.estado==="proceso") p++;
+    if(r.estado==="cerrado") c++;
+
+    let imgs=(r.imagenes||[]).map(x=>
+      `<img src="${x}" class="preview" onclick="view('${x}')">`
+    ).join("");
+
+ table.innerHTML+=`
+<tr>
+  <td>${r.grua}</td>
+  <td>${r.falla}</td>
+  <td>${r.desc}</td>
+  <td>${r.reporta || "-"}</td>
+  <td>${r.fechaReporte}</td>
+ <td>${r.fechaAtencion}</td>
+  <td><span class="badge ${r.estado}" onclick="change(${i})">${r.estado}</span></td>
+  <td>${imgs}</td>
+  <td class="acciones">
+    <button class="btn-edit" onclick="edit(${i})">✏️ Editar</button>
+  </td>
+</tr>`;
+  });
+
+  k1.innerText=data.length;
+  k2.innerText=a;
+  k3.innerText=p;
+  k4.innerText=c;
+}
+
+
+async function change(i){
+
+  let estados = ["abierto","proceso","cerrado"];
+  let idx = estados.indexOf(data[i].estado);
+  let nuevoEstado = estados[(idx + 1) % 3];
+
+  const { error } = await supabaseClient
+    .from("reclamos")
+    .update({ estado: nuevoEstado })
+    .eq("id", data[i].id);
+
+  if(error){
+    console.error(error);
+    return;
+  }
+
+  await cargarDesdeBD();
+}
+
+
+async function del(i){
+
+  const { error } = await supabaseClient
+    .from("reclamos")
+    .delete()
+    .eq("id", data[i].id);
+
+  if(error){
+    console.error(error);
+    return;
+  }
+
+  await cargarDesdeBD();
+}
+
+
+function view(src){
+  big.src=src;
+  visor.style.display="flex";
+}
+
+render();
+function checkOtro(){
+  if(falla.value === "Otro"){
+    otroBox.style.display = "block";
+  } else {
+    otroBox.style.display = "none";
+    otroTexto.value = "";
+  }
+}
+function edit(i){
+
+  if(!confirm("¿Deseas editar este reclamo?")){
+    return;
+  }
+
+  let r = data[i];
+
+  show('form');
+
+  let rol = sessionStorage.getItem("rol"); // 🔥 FIX
+
+  tipo.value = Object.keys(gruas).find(t => gruas[t].includes(r.grua)) || "";
+  load();
+
+  setTimeout(()=>{
+    grua.value = r.grua;
+  },100);
+
+  falla.value = r.falla;
+  desc.value = r.desc;
+
+  fechaAtencion.value = r.fechaAtencion || "";
+
+  if(rol !== "jefe"){
+    fechaAtencion.disabled = true;
+  } else {
+    fechaAtencion.disabled = false;
+  }
+
+  reporta.value = r.reporta;
+
+  editIndex = i;
+
+  btnGuardar.innerText = "Actualizar Reclamo";
+}
+
+async function cargarDesdeBD(){
+
+  const { data: rows, error } = await supabaseClient
+    .from("reclamos")
+    .select("*")
+    .order("id", { ascending: false });
+
+  if(error){
+    console.error(error);
+    return;
+  }
+
+  data = (rows || []).map(r => ({
+    id: r.id,
+    grua: r.grua,
+    falla: r.falla,
+    desc: r.descripcion,
+    fechaReporte: r.fecha_reporte,
+    fechaAtencion: r.fecha_atencion,
+    reporta: r.reporta,
+    estado: r.estado,
+    imagenes: r.imagenes || []
+  }));
+
+  render();
+}
+function limpiarFormulario(){
+  desc.value = "";
+  reporta.value = "";
+  imgs.value = "";
+  tipo.value = "";
+  grua.innerHTML = "";
+  falla.value = "";
+  otroTexto.value = "";
+  fechaAtencion.value = "";
+}
+window.addEventListener("load", async () => {
+  await cargarDesdeBD();
+});
+setInterval(() => {
+  cargarDesdeBD();
+}, 5000); // cada 5 segundos
+supabaseClient
+  .channel('reclamos-changes')
+  .on('postgres_changes', { event: '*', schema: 'public', table: 'reclamos' }, payload => {
+    cargarDesdeBD();
+  })
+  .subscribe();
+document.addEventListener("keydown", e=>{
+  if(e.key === "Enter" && loginBox.style.display !== "none"){
+    login();
+  }
+});
+async function guardar(arr){
+
+  let nuevo = {
+    grua: grua.value || "-",
+    falla: falla.value === "Otro" ? (otroTexto.value || "Otro") : falla.value,
+    descripcion: desc.value || "-",
+    fecha_reporte: fecha.value || null,
+    fecha_atencion: sessionStorage.getItem("rol") === "jefe"
+      ? (fechaAtencion.value || null)
+      : null,
+    reporta: reporta.value || "-",
+    imagenes: arr
+  };
+
+  // 🔥 MODO EDITAR
+  if(editIndex !== null){
+
+    const id = data[editIndex].id;
+
+    const { error } = await supabaseClient
+      .from("reclamos")
+      .update(nuevo)
+      .eq("id", id);
+
+    if(error){
+      console.error(error);
+      alert("❌ Error actualizando");
+      return;
+    }
+
+    alert("✅ Actualizado correctamente");
+
+    editIndex = null;
+    btnGuardar.innerText = "Guardar Reclamo";
+
+  } 
+  // 🆕 MODO NUEVO
+  else {
+
+    const { error } = await supabaseClient
+      .from("reclamos")
+      .insert([{
+        ...nuevo,
+        estado: "abierto"
+      }]);
+
+    if(error){
+      console.error(error);
+      alert("❌ Error guardando");
+      return;
+    }
+
+    alert("✅ Guardado correctamente");
+  }
+
+  await cargarDesdeBD();
+  limpiarFormulario();
+}
+editIndex = i;
+btnGuardar.innerText = "Actualizar Reclamo";
+imgs.value = "";
+</script>
+
+</body>
+</html>
+
